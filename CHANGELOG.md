@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix `InvalidArgumentException` in PDF responses when an ASCII filename contains a `%` character or ends with a newline, or the file extension contains non-ASCII characters
 ### Security
 - Bump minimum version of `pontedilana/php-weasyprint` to 2.10.1, which includes its security fixes
+- Bump minimum versions of `symfony/config` (6.4.50, 7.4.23, 8.1.11), `symfony/http-foundation` and `symfony/http-kernel` (6.4.53, 7.4.27, 8.1.15, 8.2.2) to releases without known security advisories. Symfony 8.0, which received no fix, is no longer supported
 
 ## 3.1.0 - 2026-05-27
 ### Added
