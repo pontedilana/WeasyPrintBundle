@@ -149,7 +149,7 @@ class ConfigurationTest extends TestCase
             [
                 'pdf' => [
                     'options' => [
-                        'optimize_images' => 'true',
+                        'optimize_images' => true,
                         'pdf_version' => '1.7',
                     ],
                 ],
@@ -159,7 +159,7 @@ class ConfigurationTest extends TestCase
         // Underscores should be converted to hyphens
         self::assertArrayHasKey('optimize-images', $config['pdf']['options']);
         self::assertArrayHasKey('pdf-version', $config['pdf']['options']);
-        self::assertSame('true', $config['pdf']['options']['optimize-images']);
+        self::assertTrue($config['pdf']['options']['optimize-images']);
         self::assertSame('1.7', $config['pdf']['options']['pdf-version']);
     }
 
@@ -334,7 +334,7 @@ class ConfigurationTest extends TestCase
                     'enabled' => true,
                     'binary' => '/usr/local/bin/weasyprint',
                     'options' => [
-                        'optimize_images' => 'true',
+                        'optimize_images' => true,
                         'pdf-version' => '1.7',
                     ],
                     'env' => [

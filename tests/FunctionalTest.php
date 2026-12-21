@@ -91,6 +91,27 @@ class FunctionalTest extends TestCase
         }
     }
 
+    public function testTypedOptionsReachTheGenerator(): void
+    {
+        $_SERVER['WEASYPRINT_TEST_OPTIMIZE_IMAGES'] = 'true';
+        $kernel = $this->createKernel(__DIR__ . '/fixtures/config/typed_options.yml');
+
+        try {
+            $kernel->boot();
+            $pdf = $kernel->getContainer()->get('weasyprint.pdf');
+
+            self::assertInstanceOf(Pdf::class, $pdf);
+            $options = $pdf->getOptions();
+            self::assertTrue($options['presentational-hints']);
+            self::assertTrue($options['optimize-images']);
+            self::assertSame(300, $options['dpi']);
+            self::assertSame('print', $options['media-type']);
+        } finally {
+            unset($_SERVER['WEASYPRINT_TEST_OPTIMIZE_IMAGES']);
+            $this->cleanupKernel($kernel);
+        }
+    }
+
     public function testChangeTemporaryFolder(): void
     {
         $kernel = $this->createKernel(__DIR__ . '/fixtures/config/change_temporary_folder.yml');

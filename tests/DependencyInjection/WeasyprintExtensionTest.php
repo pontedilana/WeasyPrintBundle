@@ -72,14 +72,14 @@ class WeasyprintExtensionTest extends TestCase
             [
                 'pdf' => [
                     'binary' => '/custom/binary',
-                    'options' => ['optimize-images' => 'true'],
+                    'options' => ['optimize-images' => true],
                     'env' => ['LANG' => 'en_US.UTF-8'],
                 ],
             ],
         ], $this->container);
 
         self::assertSame('/custom/binary', $this->container->getParameter('weasyprint.pdf.binary'));
-        self::assertSame(['optimize-images' => 'true'], $this->container->getParameter('weasyprint.pdf.options'));
+        self::assertSame(['optimize-images' => true], $this->container->getParameter('weasyprint.pdf.options'));
         self::assertSame(['LANG' => 'en_US.UTF-8'], $this->container->getParameter('weasyprint.pdf.env'));
     }
 
