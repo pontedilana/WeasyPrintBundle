@@ -32,23 +32,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # shortcut: 3.x rows install the develop branch until php-weasyprint 3.0.0 is released, then use '^3.0'
         include:
           - php: '8.2'
             symfony: '6.4'
             weasyprint: '^2.10.1'
           - php: '8.3'
             symfony: '6.4'
-            weasyprint: 'dev-develop as 3.0.0'
+            weasyprint: '^3.0'
           - php: '8.5'
             symfony: '7.4'
             weasyprint: '^2.10.1'
           - php: '8.5'
             symfony: '8.1'
-            weasyprint: 'dev-develop as 3.0.0'
+            weasyprint: '^3.0'
           - php: '8.6'
             symfony: '7.4'
-            weasyprint: 'dev-develop as 3.0.0'
+            weasyprint: '^3.0'
           - php: '8.6'
             symfony: '8.1'
             weasyprint: '^2.10.1'
