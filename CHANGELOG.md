@@ -41,6 +41,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed support for EOL PHP versions
 - Removed support for php-weasyprint 1
 
+## 2.5.0 - 2025-12-12
+### Added
+- Add Symfony 8 support
+- Added support for PHP 8.5
+### Security
+- Update `symfony/http-foundation` minimal version to mitigate [CVE-2025-64500](https://github.com/advisories/GHSA-3rg7-wf37-54rm)
+
 ## 2.4.0 - 2025-04-10
 ### Changed
 - Add support for php-weasyprint 2.0
@@ -68,6 +75,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Remove deprecate Image response
 
+## 1.4.1 - 2023-01-18
+### Fixed
+- Limit usage of php-weasyprint versions that support "weasyprint.image" service
+
 ## 1.4.0 - 2023-01-16
 ### Added
 - Add support for php-weasyprint 0.13
@@ -87,6 +98,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 1.1.0 - 2022-01-14
 ### Changed
 - Drop Symfony 4.4 support
+- Add support for PHP 8.1, bump Symfony 5 support to 5.4
+
+## 1.0.1 - 2021-12-29
+### Changed
 - Add support for PHP 8.1, bump Symfony 5 support to 5.4
 
 ## 1.0.0 - 2021-07-17
