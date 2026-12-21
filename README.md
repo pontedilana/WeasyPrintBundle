@@ -37,6 +37,22 @@ weasyprint:
         options:    []
 ```
 
+Write each option value with the type php-weasyprint expects, or the service fails when it is created:
+flags such as `presentational_hints` or `optimize_images` take `true` or `false` (not `'true'`),
+`dpi`, `jpeg_quality` and `timeout` an integer, `stylesheet` and `attachment` a string or a list of strings,
+every other option a string. `null` turns an option off.
+
+```yaml
+# config/packages/weasyprint.yaml
+weasyprint:
+    pdf:
+        options:
+            presentational_hints: true
+            media_type: print
+            dpi: 300
+            stylesheet: ['%kernel.project_dir%/assets/pdf.css']
+```
+
 > **Note:** prefer an **absolute path** for `binary` (e.g. `/usr/local/bin/weasyprint`).
 > Since php-weasyprint 2.5.1 the binary is verified with `is_executable()` before being
 > run, and a bare command name like `weasyprint` is not resolved against the `PATH`.
@@ -66,6 +82,19 @@ Set it to `false` to disable the timeout entirely (useful when WeasyPrint runs i
 weasyprint:
     process_timeout: false
 ```
+
+With php-weasyprint 3.0, `process_timeout` limits only the WeasyPrint process. The time WeasyPrint allows for each HTTP request it makes (stylesheets, images, attachments) is the `timeout` option, 10 seconds by default:
+
+```yaml
+# config/packages/weasyprint.yaml
+weasyprint:
+    process_timeout: 120
+    pdf:
+        options:
+            timeout: 30
+```
+
+With php-weasyprint 2.x, `process_timeout` sets both limits.
 
 To restrict the URL schemes allowed in options that accept URLs (a defense against SSRF and local file disclosure), use `allowed_schemes`. When omitted, php-weasyprint applies its own default (`['http', 'https']`).
 
@@ -97,6 +126,7 @@ Some limits apply:
 
 - `pdf.binary`: when the value is a single variable, a bare command name in it (e.g. `weasyprint`) is resolved against the `PATH` when the service is created. When the variable is combined with other text (e.g. `%env(WEASYPRINT_DIR)%/weasyprint`), the result must be an absolute path.
 - `pdf.allowed_schemes`: use one variable per item. A single variable for the whole list (e.g. `%env(json:...)%`) is rejected.
+- `pdf.options`: an environment variable is a string, so a flag needs the `bool` processor (e.g. `presentational_hints: '%env(bool:WEASYPRINT_HINTS)%'`). A plain `%env(...)%` value on a flag fails when the service is created.
 - `process_timeout` does not accept environment variables: write the value directly.
 - `pdf.enabled` does not accept environment variables: it decides whether the service is registered when the container is compiled, so a variable is ignored and the service is always registered.
 
