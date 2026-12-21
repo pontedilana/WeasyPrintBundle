@@ -36,13 +36,13 @@ jobs:
         include:
           - php: '8.2'
             symfony: '6.4'
-            weasyprint: '^2.8.1'
+            weasyprint: '^2.10.1'
           - php: '8.3'
             symfony: '6.4'
             weasyprint: 'dev-develop as 3.0.0'
           - php: '8.5'
             symfony: '7.4'
-            weasyprint: '^2.8.1'
+            weasyprint: '^2.10.1'
           - php: '8.5'
             symfony: '8.1'
             weasyprint: 'dev-develop as 3.0.0'
@@ -51,7 +51,7 @@ jobs:
             weasyprint: 'dev-develop as 3.0.0'
           - php: '8.6'
             symfony: '8.1'
-            weasyprint: '^2.8.1'
+            weasyprint: '^2.10.1'
 
     name: PHP ${{ matrix.php }} tests (Symfony ${{ matrix.symfony }}, php-weasyprint ${{ matrix.weasyprint }})
     steps:
