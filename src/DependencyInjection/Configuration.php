@@ -10,16 +10,16 @@ class Configuration implements ConfigurationInterface
 {
     public function getConfigTreeBuilder(): TreeBuilder
     {
-        $fixOptionKeys = function($options): array {
+        $fixOptionKeys = static function($options): array {
             $fixedOptions = [];
-            foreach ($options as $key => $value) {
+            foreach ($options ?? [] as $key => $value) {
                 $fixedOptions[(string)str_replace('_', '-', $key)] = $value;
             }
 
             return $fixedOptions;
         };
 
-        $treeBuilder = new TreeBuilder('weasy_print');
+        $treeBuilder = new TreeBuilder('weasyprint');
         /** @var ArrayNodeDefinition $rootNode */
         $rootNode = $treeBuilder->getRootNode();
 
@@ -44,7 +44,7 @@ class Configuration implements ConfigurationInterface
                             ->beforeNormalization()
                                 ->always($fixOptionKeys)
                             ->end()
-                            ->prototype('scalar')->end()
+                            ->prototype('variable')->end()
                         ->end()
                         ->arrayNode('env')
                             ->prototype('scalar')->end()

@@ -1,0 +1,7 @@
+weasyprint:
+    pdf:
+        options:
+            presentational_hints: true
+            optimize_images: '%env(bool:WEASYPRINT_TEST_OPTIMIZE_IMAGES)%'
+            dpi: 300
+            media_type: print

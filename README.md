@@ -1,5 +1,5 @@
 # WeasyPrintBundle
-[PhpWeasyPrint](https://github.com/pontedilana/php-weasyprint) is a PHP (7.4+) wrapper for [WeasyPrint](https://weasyprint.org/) PDF generator.
+[PhpWeasyPrint](https://github.com/pontedilana/php-weasyprint) is a PHP wrapper for [WeasyPrint](https://weasyprint.org/) PDF generator.
 It allows you to generate PDF files from HTML string or URL.
 
 The WeasyPrintBundle provides a simple integration for your Symfony project.
@@ -37,6 +37,22 @@ weasyprint:
         options:    []
 ```
 
+Write each option value with the type php-weasyprint expects, or the service fails when it is created:
+flags such as `presentational_hints` or `optimize_images` take `true` or `false` (not `'true'`),
+`dpi`, `jpeg_quality` and `timeout` an integer, `stylesheet` and `attachment` a string or a list of strings,
+every other option a string. `null` turns an option off.
+
+```yaml
+# config/packages/weasyprint.yaml
+weasyprint:
+    pdf:
+        options:
+            presentational_hints: true
+            media_type: print
+            dpi: 300
+            stylesheet: ['%kernel.project_dir%/assets/pdf.css']
+```
+
 > **Note:** prefer an **absolute path** for `binary` (e.g. `/usr/local/bin/weasyprint`).
 > Since php-weasyprint 2.5.1 the binary is verified with `is_executable()` before being
 > run, and a bare command name like `weasyprint` is not resolved against the `PATH`.
@@ -67,7 +83,20 @@ weasyprint:
     process_timeout: false
 ```
 
-To restrict the URL schemes allowed in options that accept URLs (a defense against SSRF and local file disclosure), use `allowed_schemes`. When omitted, php-weasyprint applies its own default (`['http', 'https']`). Requires php-weasyprint 2.6+.
+With php-weasyprint 3.0, `process_timeout` limits only the WeasyPrint process. The time WeasyPrint allows for each HTTP request it makes (stylesheets, images, attachments) is the `timeout` option, 10 seconds by default:
+
+```yaml
+# config/packages/weasyprint.yaml
+weasyprint:
+    process_timeout: 120
+    pdf:
+        options:
+            timeout: 30
+```
+
+With php-weasyprint 2.x, `process_timeout` sets both limits.
+
+To restrict the URL schemes allowed in options that accept URLs (a defense against SSRF and local file disclosure), use `allowed_schemes`. When omitted, php-weasyprint applies its own default (`['http', 'https']`).
 
 ```yaml
 # config/packages/weasyprint.yaml
@@ -75,6 +104,31 @@ weasyprint:
     pdf:
         allowed_schemes: ['http', 'https', 'file']
 ```
+
+### Environment variables
+
+Most configuration values accept [environment variables](https://symfony.com/doc/current/configuration/env_var_processors.html):
+
+```yaml
+# config/packages/weasyprint.yaml
+weasyprint:
+    temporary_folder: '%env(WEASYPRINT_TMP_DIR)%'
+    pdf:
+        binary: '%env(WEASYPRINT_BINARY)%'
+        options:
+            media-type: '%env(WEASYPRINT_MEDIA_TYPE)%'
+        env:
+            LANG: '%env(WEASYPRINT_LANG)%'
+        allowed_schemes: ['%env(WEASYPRINT_SCHEME)%']
+```
+
+Some limits apply:
+
+- `pdf.binary`: when the value is a single variable, a bare command name in it (e.g. `weasyprint`) is resolved against the `PATH` when the service is created. When the variable is combined with other text (e.g. `%env(WEASYPRINT_DIR)%/weasyprint`), the result must be an absolute path.
+- `pdf.allowed_schemes`: use one variable per item. A single variable for the whole list (e.g. `%env(json:...)%`) is rejected.
+- `pdf.options`: an environment variable is a string, so a flag needs the `bool` processor (e.g. `presentational_hints: '%env(bool:WEASYPRINT_HINTS)%'`). A plain `%env(...)%` value on a flag fails when the service is created.
+- `process_timeout` does not accept environment variables: write the value directly.
+- `pdf.enabled` does not accept environment variables: it decides whether the service is registered when the container is compiled, so a variable is ignored and the service is always registered.
 
 ## Usage
 
@@ -136,12 +190,13 @@ class SomeController extends AbstractController
 ```php
 use Pontedilana\WeasyprintBundle\WeasyPrint\Response\PdfResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class SomeController extends AbstractController
 {
     public function pdf(Pontedilana\PhpWeasyPrint\Pdf $weasyprintPdf)
     {
-        $pageUrl = $this->generateUrl('homepage', [], true); // use absolute path!
+        $pageUrl = $this->generateUrl('homepage', [], UrlGeneratorInterface::ABSOLUTE_URL); // use an absolute URL!
 
         return new PdfResponse(
             $weasyprintPdf->getOutput($pageUrl),

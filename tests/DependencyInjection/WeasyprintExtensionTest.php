@@ -72,15 +72,35 @@ class WeasyprintExtensionTest extends TestCase
             [
                 'pdf' => [
                     'binary' => '/custom/binary',
-                    'options' => ['optimize-images' => 'true'],
+                    'options' => ['optimize-images' => true],
                     'env' => ['LANG' => 'en_US.UTF-8'],
                 ],
             ],
         ], $this->container);
 
         self::assertSame('/custom/binary', $this->container->getParameter('weasyprint.pdf.binary'));
-        self::assertSame(['optimize-images' => 'true'], $this->container->getParameter('weasyprint.pdf.options'));
+        self::assertSame(['optimize-images' => true], $this->container->getParameter('weasyprint.pdf.options'));
         self::assertSame(['LANG' => 'en_US.UTF-8'], $this->container->getParameter('weasyprint.pdf.env'));
+    }
+
+    public function testBinaryFromEnvVarIsResolvedAtRuntime(): void
+    {
+        $placeholder = $this->container->getParameterBag()->get('env(WEASYPRINT_BINARY)');
+
+        $this->extension->load([['pdf' => ['binary' => $placeholder]]], $this->container);
+
+        self::assertSame('%env(weasyprint_binary:WEASYPRINT_BINARY)%', $this->container->getParameter('weasyprint.pdf.binary'));
+        self::assertTrue($this->container->getDefinition('weasyprint.binary_env_var_processor')->hasTag('container.env_var_processor'));
+    }
+
+    public function testBinaryWithEnvVarAndPathIsNotRewritten(): void
+    {
+        $placeholder = $this->container->getParameterBag()->get('env(WEASYPRINT_DIR)');
+        self::assertIsString($placeholder);
+
+        $this->extension->load([['pdf' => ['binary' => $placeholder . '/weasyprint']]], $this->container);
+
+        self::assertSame($placeholder . '/weasyprint', $this->container->getParameter('weasyprint.pdf.binary'));
     }
 
     public function testDefaultParametersAreSet(): void
